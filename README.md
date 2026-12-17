@@ -1,16 +1,18 @@
-## Hi there 👋
+# Kyrylo Vrublevskyi, programista
 
-<!--
-**KyryloVrublevskyi/KyryloVrublevskyi** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Strony internetowe, arkusze Excel i skrypty w Pythonie dla małych firm.
 
-Here are some ideas to get you started:
+| Praca | Co robi |
+|---|---|
+| [Serwis rowerowy Klekot](klekot/) | Klient klika zepsutą część roweru i widzi cenę naprawy |
+| [Porządek w bazie firm](baza-firm/) | Rozdziela telefony, maile i NIP-y, łączy duplikaty |
+| [Przegródka](przegrodka/) | Strona programu księgowego z fakturami 3D |
+| [Mapa gwiazd 3D](mapa-gwiazd/) | Prawie 9000 prawdziwych gwiazd i własne flagi |
+| [Logo Klekot](klekot-logo/) | Znak, wersje i kolory |
+| [Obroty i salda](excel/) | Arkusz Excel z formułami i kontrolą błędów |
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+To projekty demo. Firmy i ich dane są zmyślone.
+
+Kontakt: [profil na Useme](https://useme.com/pl/roles/contractor/kyrylo-vrublevskyi,740132/)
+
+Dane gwiazd: [HYG Database](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0). Linie gwiazdozbiorów: [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3).

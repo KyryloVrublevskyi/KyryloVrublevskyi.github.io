@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Przegródka, program księgowy</title>
+<meta name="description" content="Demonstracyjna strona 3D fikcyjnego programu księgowego. Przy przewijaniu rozsypane faktury układają się w kolumny, potem w stosy miesięcy, a na końcu w jeden zamknięty plik z pieczątką. Niżej odczyt faktury, terminy, cennik z suwakiem, pytania i formularz. Różowe tło, granatowy tusz, kartki jak druki samokopiujące. Interactive 3D landing page, scroll animation, Three.js.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Druki samokopiujące: różowy oryginał, żółta i niebieska kopia, granatowa kalka, czerwona pieczątka */
+:root{color-scheme:light;--pink:#f7b7c6;--ink:#1b1a5e;--yellow:#ffd94a;--blue:#9cc0ff;--white:#fffdfb;--red:#d3173c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--pink);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.big{font-family:"Familjen Grotesk",Figtree,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,52px)}h3{font-size:22px;line-height:1.2}p{margin:0;max-width:60ch}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--ink);color:var(--white);border:0;border-radius:4px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--red)}
+.band{padding:clamp(56px,8vw,112px) max(5vw,18px)}
+.in{max-width:1180px;margin:auto}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.note{background:var(--ink);color:var(--white);font-size:14px;line-height:1.4;padding:8px max(5vw,18px);text-align:center}
+.note p{max-width:none}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 26px;padding:10px max(5vw,18px);background:var(--pink)}
+.logo{font-size:24px;margin-right:auto;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px}
+nav a:not(.logo):not(.btn){text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a:not(.logo):not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+nav .btn{min-height:44px;padding:0 18px}
+@media(max-width:760px){nav a:not(.logo):not(.btn){display:none}}
+</style>
+<div class="note"><p>Projekt demonstracyjny. Firma, program, ceny i dane są zmyślone. Wykonanie: Kyrylo Vrublevskyi.</p></div>
+<nav aria-label="Główne menu">
+  <a class="logo" href="#start"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 4h24v22H3z" fill="#1b1a5e"/><path d="M6 8h5v15H6z" fill="#fffdfb"/><path d="M12.500 11h5v12h-5z" fill="#ffd94a"/><path d="M19 14h5v9h-5z" fill="#9cc0ff"/></svg>Przegródka</a>
+  <a href="#jak">Jak to działa</a><a href="#funkcje">Funkcje</a><a href="#cennik">Cennik</a><a href="#pytania">Pytania</a>
+  <a class="btn" href="#kontakt">Kontakt</a>
+</nav>
+
+<style>
+.story{position:relative}
+.rail{position:absolute;inset:0;pointer-events:none}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:15px;line-height:1.25;text-align:center;opacity:0;will-change:transform}
+.tag .s{display:none}.tag small{display:block;font-weight:500;font-size:14px}
+.flat{display:none;position:absolute;right:8vw;top:20vh;width:34vw;height:50vh}
+.flat i{position:absolute;width:46%;aspect-ratio:1/1.414;background:repeating-linear-gradient(var(--white) 0 14px,#1b1a5e33 14px 15px);box-shadow:0 10px 24px #1b1a5e40}
+.no3d .flat{display:block}
+.step{position:relative;z-index:1;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:0 max(5vw,18px)}
+.step>*{max-width:430px}
+.step h1{font-size:clamp(42px,6.300vw,88px);line-height:.96;max-width:6.200em}
+.step p{font-size:19px}
+.act{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.act a:not(.btn){min-height:44px;display:flex;align-items:center;font-weight:700;text-underline-offset:5px}
+@media(max-width:860px){
+ .step{justify-content:flex-end;gap:12px;padding-bottom:26px}
+ .step>*{max-width:540px}.step h1{font-size:clamp(38px,10.500vw,60px)}.step p{font-size:17px}
+ .tag{font-size:14px}.tag small{font-size:14px}.tag .l{display:none}.tag .s{display:inline}
+ .stage canvas{-webkit-mask:linear-gradient(#000 calc(var(--cut,50%) - 56px),#0000 var(--cut,50%));mask:linear-gradient(#000 calc(var(--cut,50%) - 56px),#0000 var(--cut,50%))}
+ .flat{top:12vh;right:20vw;width:60vw;height:36vh}
+}
+</style>
+<main>
+<div class="story" id="story">
+  <div class="rail"><div class="stage" id="stage" aria-hidden="true">
+    <div class="flat"><i style="left:0;top:8%;rotate:-14deg"></i><i style="left:30%;top:30%;rotate:9deg;background-color:#ffd94a;background-blend-mode:multiply"></i><i style="left:52%;top:0;rotate:22deg"></i></div>
+  </div></div>
+  <section class="step" id="start">
+    <h1>Faktury układają się same</h1>
+    <p>Wrzuć zdjęcie, PDF albo pobierz dokument z KSeF. Przegródka odczyta kwoty i przygotuje miesiąc do zamknięcia.</p>
+    <div class="act"><a class="btn" href="#kontakt">Wypróbuj przez 30 dni</a><a href="#jak">Zobacz, jak to działa</a></div>
+  </section>
+  <section class="step" id="jak">
+    <h2>Każda kartka trafia na swoje miejsce</h2>
+    <p>Sprzedaż, zakupy i wyciągi z banku lądują w osobnych kolumnach. Numer, NIP, kwoty i termin płatności program odczytuje za Ciebie.</p>
+  </section>
+  <section class="step">
+    <h2>Miesiące rosną na Twoich oczach</h2>
+    <p>Wysokość stosu to liczba dokumentów. Od razu widać, kiedy było najwięcej pracy i w którym miesiącu czegoś brakuje.</p>
+  </section>
+  <section class="step">
+    <h2>Na koniec zostaje jeden plik</h2>
+    <p>Dokumenty są zebrane, kwoty policzone, a pliki JPK_V7 gotowe do sprawdzenia i wysłania.</p>
+  </section>
+</div>
+
+<style>
+#funkcje{background:var(--ink);color:var(--white)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+.pick button{min-height:48px;padding:0 20px;border:2px solid var(--white);background:none;border-radius:4px;font-weight:700;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--white);color:var(--ink)}
+.read{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,76px);align-items:center}
+.doc{color:var(--ink);padding:clamp(20px,3vw,36px);rotate:-1.500deg;font-size:15px;transition:background .3s}
+.doc header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:22px;white-space:nowrap}
+.doc header b{font:700 24px/1.1 "Familjen Grotesk",sans-serif}
+.doc dl,.out dl{margin:0}
+.doc dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid #1b1a5e55}
+.doc dd,.out dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.doc mark{background:none;color:inherit;box-shadow:0 0 0 2px var(--red);border-radius:2px;padding:1px 6px;margin-right:-6px}
+.out .big{font-size:clamp(34px,4.600vw,54px);margin-bottom:18px}
+.out dl div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #fffdfb55;font-size:18px}
+.out dd{font-weight:700}
+.out p{margin-top:18px}
+@media(max-width:760px){.read{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="funkcje"><div class="in">
+  <h2>Pokaż fakturę, resztę zobaczysz od razu</h2>
+  <div class="pick" id="pick" role="group" aria-label="Wybierz przykładowy dokument"></div>
+  <div class="read"><div class="doc" id="doc"></div><div class="out" id="out" aria-live="polite"></div></div>
+</div></section>
+
+<style>
+#terminy{background:var(--yellow)}
+.days{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,6vw,90px);margin-top:36px}
+.days .big{font-size:clamp(84px,15vw,190px);line-height:.8;letter-spacing:-.05em}
+.days h3{margin:22px 0 8px}
+.alt{margin-top:40px;font-size:19px}
+@media(max-width:560px){.days{grid-template-columns:minmax(0,1fr);gap:40px}}
+</style>
+<section class="band" id="terminy"><div class="in">
+  <h2>Dwa dni, o których pamięta za Ciebie</h2>
+  <div class="days">
+    <div><div class="big">20.</div><h3>ZUS i zaliczka na PIT</h3><p>Kwoty zobaczysz wcześniej, zanim trzeba będzie zrobić przelew.</p></div>
+    <div><div class="big">25.</div><h3>VAT i JPK_V7</h3><p>Plik czeka gotowy. Program przypomni o brakującej fakturze, zanim go wyślesz.</p></div>
+  </div>
+  <p class="alt">Terminy dla jednoosobowej działalności. Gdy wypadają w weekend lub święto, przypomnienie przesuwa się na najbliższy dzień roboczy.</p>
+</div></section>
+
+<style>
+#cennik{background:var(--white)}
+.how{margin:34px 0 30px;display:grid;gap:8px}
+.how label{font-size:19px}.how output{font:700 clamp(40px,6vw,68px)/1 "Familjen Grotesk",sans-serif;letter-spacing:-.03em;display:block}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0;cursor:pointer}
+.plan{display:grid;grid-template-columns:minmax(0,1.200fr) minmax(0,3fr) 190px;gap:8px 28px;align-items:center;padding:24px clamp(14px,2vw,26px);border-top:2px solid var(--ink);transition:background .25s}
+.plan:last-child{border-bottom:2px solid var(--ink)}
+.plan .big{text-align:right;font-size:clamp(28px,3.400vw,40px);white-space:nowrap}
+.plan .big small{font:500 16px Figtree,sans-serif;letter-spacing:0}
+.plan.on{background:var(--pink)}
+.plan em{font:500 16px/1.4 Figtree,sans-serif;letter-spacing:0;display:none}.plan.on em{display:block}
+@media(max-width:640px){.plan{grid-template-columns:minmax(0,1fr) auto}.plan p{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" id="cennik"><div class="in">
+  <h2>Płacisz za to, ile masz papierów</h2>
+  <div class="how"><label for="ile">Dokumentów w miesiącu</label><output id="ileOut" for="ile">45</output><input type="range" id="ile" min="5" max="400" step="5" value="45"></div>
+  <div id="plans"></div>
+</div></section>
+
+<style>
+#pytania{background:var(--blue)}
+.faq{margin-top:30px}
+details{border-top:2px solid var(--ink)}details:last-child{border-bottom:2px solid var(--ink)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:68px;padding:14px 0;font:700 clamp(19px,2.200vw,24px)/1.25 "Familjen Grotesk",sans-serif}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:14px;height:14px;border:solid var(--ink);border-width:0 3px 3px 0;rotate:45deg;translate:0 -4px;transition:rotate .2s}
+details[open] summary::after{rotate:225deg;translate:0 4px}
+details p{padding:0 40px 24px 0;font-size:18px}
+</style>
+<section class="band" id="pytania"><div class="in">
+  <h2>Pytania przed startem</h2>
+  <div class="faq">
+    <details open><summary>Czy program zastępuje księgową?</summary><p>Nie. Zbiera i porządkuje dokumenty, liczy kwoty i przygotowuje pliki. Księgowa dostaje gotowy miesiąc zamiast pudełka papierów i sprawdza to, co wymaga decyzji.</p></details>
+    <details><summary>Co się dzieje, gdy faktura jest nieczytelna?</summary><p>Trafia do osobnej przegródki „Do sprawdzenia”. Widzisz zdjęcie obok pól, które trzeba uzupełnić, i poprawiasz tylko je.</p></details>
+    <details><summary>Czy mogę przenieść dane z innego programu?</summary><p>Tak, z pliku JPK albo CSV. Przed zapisem zobaczysz podgląd i listę różnic.</p></details>
+    <details><summary>Co z moimi danymi po rezygnacji?</summary><p>Pobierasz wszystkie dokumenty i zestawienia w jednym archiwum. Potem konto zostaje usunięte.</p></details>
+  </div>
+</div></section>
+
+<style>
+#kontakt .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.100fr);gap:36px clamp(28px,6vw,90px)}
+#kontakt p{margin-top:18px;font-size:19px}
+form{display:grid;gap:16px}
+form label{display:grid;gap:6px;font-weight:700}
+form input,form textarea{background:var(--white);border:2px solid var(--ink);border-radius:4px;padding:12px 14px;min-height:50px;font-weight:400;width:100%}
+textarea{min-height:120px;resize:vertical}
+form .btn{justify-self:start}
+#sent{margin:0!important;font-weight:700;font-size:17px!important;min-height:1.600em}
+footer{background:var(--ink);color:var(--white);padding:28px max(5vw,18px)}
+footer .in{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
+@media(max-width:760px){#kontakt .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="kontakt"><div class="in">
+  <div><h2>Zacznij od jednego miesiąca</h2><p>Napisz, ile masz dokumentów i w czym pracujesz teraz. Pokażemy, jak przenieść grudzień.</p></div>
+  <form id="form">
+    <label for="imie">Imię<input id="imie" name="imie" autocomplete="given-name" required></label>
+    <label for="mail">E-mail<input id="mail" name="mail" type="email" autocomplete="email" required></label>
+    <label for="msg">Wiadomość<textarea id="msg" name="msg"></textarea></label>
+    <button class="btn">Wyślij wiadomość</button>
+    <p id="sent" role="status"></p>
+  </form>
+</div></section>
+</main>
+<footer><div class="in"><span>Przegródka, projekt demonstracyjny</span><span>Projekt i kod: Kyrylo Vrublevskyi, Warszawa</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{ /* Część zwykła: odczyt faktury, cennik, formularz */
+const $=s=>document.querySelector(s);
+const docs=[
+ {n:'Paliwo',bg:'#ffd94a',t:'Faktura VAT',nr:'88412/12/2026',rows:[['Sprzedawca','Stacja Paliw Zakręt'],['Data','14.12.2026'],['Netto','243,90 zł',1],['VAT 23%','56,10 zł',1],['Do zapłaty','300,00 zł',1]],
+  k:'Auto i paliwo',o:[['Kwota netto','243,90 zł'],['VAT z faktury','56,10 zł'],['VAT do odliczenia','28,05 zł']],p:'Auto jest używane prywatnie i w firmie, więc program odlicza połowę VAT.'},
+ {n:'Prąd',bg:'#ffd94a',t:'Faktura VAT',nr:'E/2026/12/5071',rows:[['Sprzedawca','Energia Osiedlowa'],['Termin','28.12.2026',1],['Netto','410,00 zł',1],['VAT 23%','94,30 zł',1],['Do zapłaty','504,30 zł',1]],
+  k:'Media w biurze',o:[['Kwota netto','410,00 zł'],['VAT do odliczenia','94,30 zł'],['Przelew do','28.12.2026']],p:'Przypomnienie o przelewie pojawi się trzy dni przed terminem.'},
+ {n:'Moja sprzedaż',bg:'#fffdfb',t:'Faktura VAT',nr:'FV 114/12/2026',rows:[['Nabywca','Pracownia Mebli Dąb'],['Termin','30.12.2026',1],['Netto','2400,00 zł',1],['VAT 23%','552,00 zł',1],['Do zapłaty','2952,00 zł',1]],
+  k:'Sprzedaż usług',o:[['Przychód','2400,00 zł'],['VAT do zapłaty','552,00 zł'],['Wpłata','Czeka na przelew']],p:'Gdy przelew pojawi się na wyciągu, faktura sama zmieni status na opłaconą.'}];
+const show=i=>{const d=docs[i];
+ $('#pick').innerHTML=docs.map((x,j)=>`<button type="button" data-i="${j}" aria-pressed="${i===j}">${x.n}</button>`).join('');
+ $('#doc').style.background=d.bg;
+ $('#doc').innerHTML=`<header><b>${d.t}</b><span>nr ${d.nr}</span></header><dl>${d.rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[2]?`<mark>${r[1]}</mark>`:r[1]}</dd></div>`).join('')}</dl>`;
+ $('#out').innerHTML=`<div class="big">${d.k}</div><dl>${d.o.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl><p>${d.p}</p>`;};
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);$(`#pick [data-i="${b.dataset.i}"]`).focus()}});
+show(0);
+const plans=[{n:'Start',c:29,m:30,d:'Do 30 dokumentów. Odczyt faktur, terminy, JPK_V7.'},{n:'Firma',c:79,m:200,d:'Do 200 dokumentów. Dodatkowo wyciągi bankowe i dostęp dla księgowej.'},{n:'Biuro',c:249,m:1e9,d:'Bez limitu dokumentów. Do 10 firm na jednym koncie.'}];
+const price=()=>{const v=+$('#ile').value,w=plans.findIndex(p=>v<=p.m);$('#ileOut').textContent=v;
+ $('#plans').innerHTML=plans.map((p,i)=>`<div class="plan${i===w?' on':''}"><h3>${p.n}<em>Wystarczy dla Ciebie</em></h3><p>${p.d}</p><div class="big">${p.c} zł <small>/ mies.</small></div></div>`).join('')};
+$('#ile').addEventListener('input',price);price();
+$('#form').addEventListener('submit',e=>{e.preventDefault();$('#sent').textContent='Formularz działa, ale to projekt demonstracyjny: wiadomość nie została wysłana.'});
+}
+</script>
+<script>
+{ /* Scena 3D: 48 kartek, cztery układy, sterowanie przewijaniem */
+const stage=document.getElementById('stage'),story=document.getElementById('story');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ren=null;
+try{ren=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){}
+if(!ren)document.documentElement.classList.add('no3d');
+else{
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rnd();
+ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(ren.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,60);
+scene.add(new THREE.AmbientLight(0xffffff,.74));
+const sun=new THREE.DirectionalLight(0xffffff,.42);sun.position.set(-4,9,7);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30});sun.shadow.radius=5;sun.shadow.bias=-.0008;scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({color:0x1b1a5e,opacity:0}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.02;floor.receiveShadow=true;scene.add(floor);
+
+/* Kartki: prawdziwe układy dokumentów narysowane na canvasie */
+const W=512,H=724,INK='#1b1a5e';
+const paper=(bg,kind,nr,who,rows,sum)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=INK;g.strokeStyle=INK;g.textBaseline='alphabetic';
+ g.font='700 44px "Familjen Grotesk",Arial';g.fillText(kind,38,78);g.font='500 23px Figtree,Arial';g.fillText(nr,38,114);
+ g.lineWidth=3;g.strokeRect(38,142,208,96);g.strokeRect(266,142,208,96);
+ g.font='500 18px Figtree,Arial';g.fillText('Sprzedawca',50,168);g.fillText('Nabywca',278,168);g.font='700 20px Figtree,Arial';g.fillText(who[0],50,200);g.fillText(who[1],278,200);
+ g.globalAlpha=.55;g.fillRect(50,214,120,6);g.fillRect(278,214,140,6);g.globalAlpha=1;
+ g.fillRect(38,270,436,38);g.fillStyle=bg;g.font='700 19px Figtree,Arial';g.fillText('Nazwa',50,296);g.textAlign='right';g.fillText('Kwota',462,296);g.fillStyle=INK;g.lineWidth=1.5;g.font='500 21px Figtree,Arial';
+ rows.forEach((r,i)=>{const y=344+i*42;g.textAlign='left';g.fillText(r[0],50,y);g.textAlign='right';g.fillText(r[1],462,y);g.beginPath();g.moveTo(38,y+14);g.lineTo(474,y+14);g.stroke()});
+ g.font='700 40px "Familjen Grotesk",Arial';g.fillText(sum,474,630);g.textAlign='left';g.font='500 21px Figtree,Arial';g.fillText('Razem',38,626);g.globalAlpha=.5;g.fillRect(38,668,200,5);g.fillRect(300,668,174,5);g.globalAlpha=1;
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t};
+const bend={value:1};
+const mat=(map,s)=>{const m=new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide});
+ m.onBeforeCompile=sh=>{sh.uniforms.uB=bend;sh.vertexShader='uniform float uB;\n'+sh.vertexShader
+  .replace('#include <beginnormal_vertex>',`vec3 objectNormal=normalize(vec3(-uB*(${s}*.22*position.y),-uB*(.5*position.y+${s}*.22*position.x),1.));`)
+  .replace('#include <begin_vertex>',`vec3 transformed=position+vec3(0.,0.,uB*(.25*position.y*position.y+${s}*.22*position.x*position.y));`)};
+ m.customProgramCacheKey=()=>'p'+s;return m};
+const sets=()=>[
+ [paper('#fffdfb','Faktura VAT','nr FV 114/12/2026',['Twoja firma','Meble Dąb'],[['Projekt kuchni','1800,00'],['Wizualizacja','600,00'],['VAT 23%','552,00']],'2952,00 zł'),
+  paper('#fffdfb','Faktura VAT','nr FV 115/12/2026',['Twoja firma','Studio Fala'],[['Konsultacja','400,00'],['VAT 23%','92,00']],'492,00 zł')],
+ [paper('#ffd94a','Faktura VAT','nr 88412/12/2026',['Stacja Zakręt','Twoja firma'],[['Benzyna 95','243,90'],['VAT 23%','56,10']],'300,00 zł'),
+  paper('#ffd94a','Faktura VAT','nr E/2026/12/5071',['Energia','Twoja firma'],[['Prąd, grudzień','410,00'],['VAT 23%','94,30']],'504,30 zł')],
+ [paper('#9cc0ff','Wyciąg','grudzień 2026, strona 1',['Twój bank','Twoja firma'],[['Meble Dąb','+2952,00'],['Energia','-504,30'],['Stacja Zakręt','-300,00']],'2147,70 zł'),
+  paper('#9cc0ff','Wyciąg','grudzień 2026, strona 2',['Twój bank','Twoja firma'],[['Studio Fala','+492,00'],['Opłata','-12,00']],'480,00 zł')]];
+const geo=new THREE.PlaneGeometry(1,1.414,8,10),N=48,months=[['lipiec',5],['sierpień',6],['wrzesień',8],['październik',7],['listopad',10],['grudzień',12]];
+let mats=sets().map(p=>p.map((t,i)=>mat(t,i?'-1.':'1.')));
+const E=(x,y,z)=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'YXZ'));
+const pile=[];months.forEach((m,i)=>{for(let k=0;k<m[1];k++)pile.push([i,k])});
+const order=pile.map((_,i)=>i).sort(()=>rnd()-.5); /* kolory przemieszane w stosach */
+const sheets=[...Array(N)].map((_,i)=>{const c=i%3,r=Math.floor(i/3),m=new THREE.Mesh(geo,mats[c][r%2]);m.castShadow=m.receiveShadow=true;scene.add(m);
+ const [pi,pk]=pile[order[i]],near=i<7;
+ return{m,c,d:rnd(),ph:rr(0,6.28),sp:rr(.25,.6),
+  p:[V(near?rr(-.85,2.2):rr(-1.75,3.4),near?rr(-1.5,1.7):rr(-2.6,2.7),near?rr(1,2.3):rr(-4.5,.6)),
+     V((c-1)*1.36,1.75-r*.205,-.9+r*.06),
+     V((pi-2.5)*1.18,-1+pk*.135,rr(-.035,.035)),
+     V(rr(-.02,.02),-1+i*.034,rr(-.02,.02))],
+  q:[E(rr(-.9,.7),rr(-.9,.9),rr(-1.6,1.6)),E(-.1,0,rr(-.015,.015)),E(-Math.PI/2,0,rr(-.09,.09)),E(-Math.PI/2,0,rr(-.05,.05))]}});
+
+/* Pieczątka na zamkniętym pliku */
+const stampTex=()=>{const c=document.createElement('canvas');c.width=640;c.height=240;const g=c.getContext('2d');g.strokeStyle=g.fillStyle='#d3173c';g.lineWidth=12;g.strokeRect(14,14,612,212);g.lineWidth=4;g.strokeRect(30,30,580,180);
+ g.textAlign='center';g.font='700 78px "Familjen Grotesk",Arial';g.fillText('Zamknięte',320,122);g.font='700 40px Figtree,Arial';g.fillText('lipiec–grudzień 2026',320,180);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t};
+const stamp=new THREE.Mesh(new THREE.PlaneGeometry(.98,.3675),new THREE.MeshBasicMaterial({map:stampTex(),transparent:true,opacity:0}));stamp.rotation.set(-Math.PI/2,0,.12);scene.add(stamp);
+document.fonts&&Promise.all(['700 44px "Familjen Grotesk"','500 20px Figtree','700 20px Figtree'].map(f=>document.fonts.load(f,'Faktura ąęż'))).then(()=>{size();const t=sets();mats.forEach((p,i)=>p.forEach((m,j)=>{m.map=t[i][j];m.needsUpdate=true}));stamp.material.map=stampTex();wake()}).catch(()=>{});
+
+/* Podpisy przypięte do sceny */
+const tag=(h,s,v)=>{const e=document.createElement('div');e.className='tag';e.innerHTML=h;stage.append(e);return{e,s,v}};
+const tags=[tag('Sprzedaż',1,V(-1.36,2.72,-.9)),tag('Zakupy',1,V(0,2.72,-.9)),tag('Wyciągi',1,V(1.36,2.72,-.9)),
+ ...months.map((m,i)=>tag(`${m[1]}<small><span class="l">${m[0]}</span><span class="s">${m[0].slice(0,3)}</span></small>`,2,V((i-2.5)*1.18,-1+m[1]*.135+.2,-.5)))];
+
+const cams=[[V(0,.1,9.4),V(0,0,0)],[V(0,.45,11.3),V(0,.45,0)],[V(0,6,14.6),V(0,-.2,0)],[V(1.5,4.5,4.7),V(0,-.25,0)]];
+let w=0,h=0,c0=0,c1=0,mob=false,P=0,goal=0,run=false,last=0,clock=0;
+const size=()=>{w=stage.clientWidth;h=stage.clientHeight;mob=w<=860;ren.setPixelRatio(Math.min(devicePixelRatio||1,mob?1.75:2));ren.setSize(w,h,false);cam.aspect=w/h;
+ c0=document.querySelector('#start h1').offsetTop-8;c1=document.querySelector('#jak h2').offsetTop-8};
+const frame=()=>{const c=mix(c0,c1,ease(cl(P)));if(mob)stage.style.setProperty('--cut',c+'px');cam.setViewOffset(w,h,mob?0:-w*.205,mob?(h-c-50)/2:0,w,h)};
+const read=()=>{goal=cl(-story.getBoundingClientRect().top/h,0,3)};
+const a=V(0,0,0),b=V(0,0,0),v=V(0,0,0),q=new THREE.Quaternion(),dq=new THREE.Quaternion(),ax=V(.4,1,.2).normalize();
+const draw=()=>{frame();
+ const s=Math.min(2,Math.floor(P)),f=cl((P-s-.12)/.76);
+ for(const o of sheets){const t=ease(cl(f*1.5-o.d*.5));o.m.position.lerpVectors(o.p[s],o.p[s+1],t);o.m.position.z+=Math.sin(t*Math.PI)*(.5+o.d);if(mob&&s===0)o.m.position.x-=.65*(1-t);
+  q.copy(o.q[s]).slerp(o.q[s+1],t);
+  const idle=s===0&&!calm?1-t:0;if(idle){o.m.position.y+=Math.sin(clock*o.sp+o.ph)*.11*idle;dq.setFromAxisAngle(ax,Math.sin(clock*o.sp*.8+o.ph)*.16*idle);q.multiply(dq)}
+  o.m.quaternion.copy(q)}
+ bend.value=s===0?1-ease(f):Math.sin(Math.PI*f)*.5;
+ const e=ease(f),k=w/h,fit=mob?cl(.98/k,1,1.75)*(h>0?1.12:1):cl(1.5/k,1,1.5);
+ a.lerpVectors(cams[s][0],cams[s+1][0],e);b.lerpVectors(cams[s][1],cams[s+1][1],e);a.sub(b).multiplyScalar(mix(s===0?1:fit,fit,e)).add(b);cam.position.copy(a);cam.lookAt(b);
+ floor.material.opacity=P<1?0:.26*ease(cl((P-1.5)*2));
+ const st=cl((P-2.86)/.1);stamp.material.opacity=st;stamp.position.set(.02,-1+47*.034+.03+(1-st)*.7,.25);
+ cam.updateMatrixWorld();cam.updateProjectionMatrix();
+ ren.render(scene,cam);
+ for(const g of tags){const o=cl(1-Math.abs(P-g.s)*5.5);g.e.style.opacity=o;if(o){v.copy(g.v).project(cam);g.e.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`}}};
+const loop=t=>{const dt=Math.min(.05,(t-last)/1000||.016);last=t;clock+=dt;P=calm?goal:P+(goal-P)*(1-Math.exp(-dt*9));if(Math.abs(goal-P)<.0005)P=goal;draw();
+ const on=story.getBoundingClientRect().bottom>0;if(on&&(P!==goal||(P<1&&!calm)))requestAnimationFrame(loop);else run=false};
+const wake=()=>{if(!run&&!window.__hold){run=true;last=performance.now();requestAnimationFrame(loop)}};
+addEventListener('scroll',()=>{read();wake()},{passive:true});
+const ro=new ResizeObserver(()=>{size();read();wake()});ro.observe(stage);
+size();read();P=goal;draw();wake();
+window.__still=p=>{window.__hold=1;P=goal=p;clock=1;draw()};
+}
+}
+</script>
+</body>
+</html>
