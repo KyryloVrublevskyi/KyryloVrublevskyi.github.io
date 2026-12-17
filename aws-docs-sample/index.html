@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sample: AWS infrastructure documentation</title>
+<style>
+:root{color-scheme:light;--k:#16202A;--l:#5B6672;--a:#0B6E99;--b:#D6DEE5}*{box-sizing:border-box}body{margin:0;background:#F4F6F8;color:var(--k);font:16.5px/1.6 "Segoe UI",system-ui,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:40px 24px 72px}.d{background:#16202A;color:#fff;text-align:center;font-size:14px;padding:7px 12px}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:23px;margin:40px 0 10px;padding-top:14px;border-top:2px solid var(--k)}h3{font-size:18px;margin:26px 0 6px}p{margin:8px 0}.m{color:var(--l)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;background:#fff}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--b);vertical-align:top}th{background:#E9EEF2}code{font:14px Consolas,monospace;background:#E9EEF2;padding:1px 5px}
+pre{background:#16202A;color:#E8EEF3;padding:14px 16px;overflow:auto;font:14px/1.5 Consolas,monospace}.toc{background:#fff;padding:14px 20px;border-left:4px solid var(--a)}.toc li{margin:2px 0}
+svg{width:100%;height:auto;background:#fff;display:block;margin:10px 0}.n{font-size:14px;color:var(--l)}
+</style></head><body><p class="d">Sample by Kyrylo Vrublevskyi. Resource names, CIDR ranges and sizes are placeholders until I see your environment.</p>
+<main class="w"><h1>Shop platform: AWS infrastructure</h1><p class="m">Region eu-central-1 (Frankfurt), two Availability Zones. Audience: developers and DevOps engineers who maintain the system.</p>
+<div class="toc"><strong>Contents</strong><ol><li>Architecture overview <em>(sample below)</em></li><li>Network design and security <em>(sample below)</em></li><li>Compute, database and storage</li><li>Monitoring, backup and disaster recovery</li><li>Operations runbook <em>(one procedure as a sample)</em></li><li>Monthly cost estimate and recommendations</li></ol></div>
+<h2>1. Architecture overview</h2>
+<p>Customers reach the shop through an internet-facing Application Load Balancer (ALB). The ALB forwards traffic to EC2 instances in an Auto Scaling group, spread across two Availability Zones. The application stores orders and customers in Amazon RDS for MySQL (Multi-AZ) and product images in Amazon S3. Instances in private subnets reach the internet only through a NAT Gateway, for updates and payment provider calls.</p>
+<svg viewBox="0 0 820 430" role="img" aria-label="Architecture diagram: internet, ALB in public subnets, EC2 Auto Scaling group in private app subnets, RDS primary and standby in private database subnets, S3, NAT gateway and CloudWatch">
+<style>text{font:13px "Segoe UI",sans-serif;fill:#16202A}.t{font-weight:700}.s{font-size:11.5px;fill:#5B6672}</style>
+<rect x="10" y="10" width="800" height="410" fill="none" stroke="#16202A" stroke-width="1.5"/><text x="22" y="30" class="t">VPC 10.0.0.0/16, eu-central-1</text>
+<rect x="30" y="44" width="370" height="360" fill="#F4F6F8" stroke="#9AA7B3" stroke-dasharray="5 4"/><text x="42" y="62" class="s">Availability Zone a</text>
+<rect x="420" y="44" width="370" height="360" fill="#F4F6F8" stroke="#9AA7B3" stroke-dasharray="5 4"/><text x="432" y="62" class="s">Availability Zone b</text>
+<rect x="50" y="74" width="330" height="70" fill="#E3F1F7" stroke="#0B6E99"/><text x="62" y="92" class="s">Public subnet 10.0.0.0/24</text>
+<rect x="440" y="74" width="330" height="70" fill="#E3F1F7" stroke="#0B6E99"/><text x="452" y="92" class="s">Public subnet 10.0.1.0/24</text>
+<rect x="230" y="100" width="360" height="34" fill="#fff" stroke="#16202A"/><text x="410" y="122" text-anchor="middle" class="t">Application Load Balancer (HTTPS 443)</text>
+<rect x="62" y="100" width="120" height="34" fill="#fff" stroke="#16202A"/><text x="122" y="122" text-anchor="middle">NAT Gateway</text>
+<rect x="50" y="164" width="330" height="100" fill="#EEF4E8" stroke="#4E7A2E"/><text x="62" y="182" class="s">Private app subnet 10.0.10.0/24</text>
+<rect x="440" y="164" width="330" height="100" fill="#EEF4E8" stroke="#4E7A2E"/><text x="452" y="182" class="s">Private app subnet 10.0.11.0/24</text>
+<rect x="120" y="196" width="190" height="48" fill="#fff" stroke="#16202A"/><text x="215" y="218" text-anchor="middle" class="t">EC2 (app)</text><text x="215" y="235" text-anchor="middle" class="s">Auto Scaling group</text>
+<rect x="510" y="196" width="190" height="48" fill="#fff" stroke="#16202A"/><text x="605" y="218" text-anchor="middle" class="t">EC2 (app)</text><text x="605" y="235" text-anchor="middle" class="s">Auto Scaling group</text>
+<rect x="50" y="284" width="330" height="100" fill="#F6EEE6" stroke="#9A5B1E"/><text x="62" y="302" class="s">Private DB subnet 10.0.20.0/24</text>
+<rect x="440" y="284" width="330" height="100" fill="#F6EEE6" stroke="#9A5B1E"/><text x="452" y="302" class="s">Private DB subnet 10.0.21.0/24</text>
+<rect x="120" y="316" width="190" height="48" fill="#fff" stroke="#16202A"/><text x="215" y="338" text-anchor="middle" class="t">RDS MySQL primary</text><text x="215" y="355" text-anchor="middle" class="s">encrypted, port 3306</text>
+<rect x="510" y="316" width="190" height="48" fill="#fff" stroke="#16202A"/><text x="605" y="338" text-anchor="middle" class="t">RDS standby</text><text x="605" y="355" text-anchor="middle" class="s">synchronous replica</text>
+<path d="M410 134V160M300 160H520M215 160V196M605 160V196M215 244V316M605 244V316M310 340H510" stroke="#16202A" stroke-width="1.6" fill="none"/>
+<path d="M410 0V100" stroke="#0B6E99" stroke-width="2"/><text x="418" y="8" class="s" dy="4">Internet (customers)</text>
+</svg>
+<p class="n">Outside the VPC: Amazon S3 (product images, reached through a gateway VPC endpoint), CloudWatch (metrics, logs, alarms), IAM (roles for EC2 and CI/CD).</p>
+<h3>Request flow</h3><ol><li>The customer's browser opens <code>https://shop.example.com</code>. DNS points to the ALB.</li><li>The ALB ends TLS with an ACM certificate and sends the request to a healthy instance in either zone.</li><li>The application reads and writes the database through the RDS endpoint name, never through an IP address. After a failover the name points to the new primary.</li><li>Product images load from S3. The instances fetch them through the S3 VPC endpoint, which does not pass through the NAT Gateway.</li></ol>
+<h2>2. Network design and security</h2>
+<table><tr><th>Subnet</th><th>AZ a</th><th>AZ b</th><th>Route to internet</th></tr><tr><td>Public</td><td>10.0.0.0/24</td><td>10.0.1.0/24</td><td>Internet Gateway</td></tr><tr><td>Private app</td><td>10.0.10.0/24</td><td>10.0.11.0/24</td><td>NAT Gateway (outbound only)</td></tr><tr><td>Private database</td><td>10.0.20.0/24</td><td>10.0.21.0/24</td><td>None</td></tr></table>
+<h3>Security groups</h3><table><tr><th>Group</th><th>Inbound</th><th>From</th></tr><tr><td><code>sg-alb</code></td><td>443, 80 (redirect to 443)</td><td>0.0.0.0/0</td></tr><tr><td><code>sg-app</code></td><td>Application port, e.g. 8080</td><td><code>sg-alb</code> only</td></tr><tr><td><code>sg-db</code></td><td>3306</td><td><code>sg-app</code> only</td></tr></table>
+<p>Instances have no public IP and no open SSH port. Administrators connect through AWS Systems Manager Session Manager, and every session is logged.</p>
+<h3>Encryption</h3><p>Data in transit: TLS 1.2 or newer between customers and the ALB. Data at rest: RDS storage and automated backups are encrypted with KMS, and S3 uses SSE-S3 with Block Public Access turned on.</p>
+<h2>5. Runbook sample: restore the database to a point in time</h2>
+<p>Use this when data was deleted or damaged by mistake. A restore creates a <strong>new</strong> database instance, and the old one stays untouched until you remove it.</p>
+<pre>aws rds restore-db-instance-to-point-in-time \
+  --source-db-instance-identifier shop-db \
+  --target-db-instance-identifier shop-db-restore-2026-01-15 \
+  --restore-time 2026-01-15T09:40:00Z \
+  --db-subnet-group-name shop-db-subnets \
+  --vpc-security-group-ids sg-db \
+  --multi-az</pre>
+<ol><li>Find the last good moment in the application logs and use a time a few minutes before the error.</li><li>Run the command and wait until the new instance shows <code>available</code>, usually 15 to 40 minutes.</li><li>Check the data on the new instance with a read-only account.</li><li>Put the shop into maintenance mode, change the database address in the application settings and restart the instances through the Auto Scaling group.</li><li>Keep the old instance for 7 days, then take a final snapshot and delete it.</li></ol>
+<p class="n">The full document also covers the remaining sections: instance types and scaling rules, RDS and S3 settings, CloudWatch alarms, backup policy with RPO and RTO, deployment and troubleshooting procedures, and a monthly cost estimate with recommendations.</p>
+</main></body></html>
