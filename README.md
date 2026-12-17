@@ -9,6 +9,7 @@ Strony internetowe, arkusze Excel i skrypty w Pythonie dla małych firm.
 | [Przegródka](przegrodka/) | Strona programu księgowego z fakturami 3D |
 | [Mapa gwiazd 3D](mapa-gwiazd/) | Prawie 9000 prawdziwych gwiazd i własne flagi |
 | [Logo Klekot](klekot-logo/) | Znak, wersje i kolory |
+| [Animowana stopka mailowa](stopka/) | Jeden wzór dla zespołu, rower dojeżdża i się zatrzymuje |
 | [Obroty i salda](excel/) | Arkusz Excel z formułami i kontrolą błędów |
 
 To projekty demo. Firmy i ich dane są zmyślone.
