@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehabilitacja niemowląt – projekt demo podstrony usługi</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#e8457c;--pink-d:#c42e63;--pink-l:#fdeef3;--pink-m:#f9d5e2;--ink:#2a1f26;--mut:#6f5f68;--line:#f0dfe6;--bg:#fff;--soft:#fff8fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:17px}
+a{color:var(--pink-d)}
+.demo{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:6px 12px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:#fff}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;color:var(--ink)}
+.logo i{width:34px;height:34px;border-radius:50%;background:var(--pink);display:grid;place-items:center;color:#fff;font-style:normal;font-size:17px}
+.top nav{display:flex;gap:22px;font-weight:600;font-size:15px}
+.top nav a{color:var(--ink);text-decoration:none}
+.top .tel{font-weight:700;color:var(--pink-d);text-decoration:none}
+.crumbs{max-width:1160px;margin:0 auto;padding:14px 20px 0;font-size:14px;color:var(--mut)}
+.crumbs a{color:var(--mut)}
+.hero{max-width:1160px;margin:0 auto;padding:18px 20px 30px}
+.tag{display:inline-block;background:var(--pink-l);color:var(--pink-d);font-weight:700;font-size:14px;padding:5px 12px;border-radius:99px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:14px 0 10px;letter-spacing:-.02em}
+.lead{font-size:19px;color:var(--mut);max-width:640px;margin:0 0 20px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin:0 0 22px;padding:0;list-style:none;font-size:16px}
+.facts li b{display:block;font-size:22px}
+.facts li span{color:var(--mut);font-size:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pink);color:#fff;font-weight:700;font-size:17px;padding:14px 24px;border-radius:14px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--pink-d)}
+.btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--pink-m)}
+.google{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut);margin-top:16px}
+.stars{color:#f4b400;letter-spacing:1px;font-size:18px}
+.tabs{position:sticky;top:0;z-index:20;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tabs div{max-width:1160px;margin:0 auto;padding:0 20px;display:flex;gap:6px;overflow-x:auto}
+.tabs a{flex:none;padding:14px 14px;font-weight:700;font-size:15px;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--pink-d);border-color:var(--pink)}
+.wrap{max-width:1160px;margin:0 auto;padding:10px 20px 40px;display:grid;grid-template-columns:1fr;gap:40px}
+@media(min-width:960px){.wrap{grid-template-columns:1fr 340px}}
+section{padding-top:34px}
+h2{font-size:30px;letter-spacing:-.01em;margin:0 0 16px}
+.sympt{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:0;list-style:none;margin:0}
+.sympt li{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 40px;position:relative}
+.sympt li:before{content:"";position:absolute;left:14px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--pink)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.steps li:before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--pink-l);color:var(--pink-d);display:grid;place-items:center;font-weight:800;font-size:19px}
+.steps b{display:block;font-size:18px}
+.steps span{color:var(--mut)}
+.price{display:grid;gap:10px}
+.price div{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.price b{white-space:nowrap}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.ph{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.ph:hover{border-color:var(--pink-m);background:var(--soft)}
+.av{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:20px}
+.ph small{display:block;color:var(--mut);font-size:14px}
+.rev{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.rev blockquote{margin:0;background:var(--soft);border-radius:16px;padding:18px}
+.rev cite{display:block;margin-top:10px;font-style:normal;font-weight:700;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 30px 14px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:4px;top:10px;font-size:26px;color:var(--pink)}
+details[open] summary:after{content:"–"}
+details p{margin:0 0 14px;color:var(--mut)}
+form.call{background:var(--pink-l);border-radius:20px;padding:22px;display:grid;gap:12px}
+form.call label{display:grid;gap:5px;font-weight:600;font-size:15px}
+form.call input,form.call select{font:inherit;padding:12px 14px;border:1px solid var(--pink-m);border-radius:10px;background:#fff}
+form.call .ok{display:none;font-weight:700;color:var(--pink-d)}
+.sim{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sim a{display:block;border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink)}
+.sim a:hover{border-color:var(--pink)}
+.sim small{display:block;color:var(--mut)}
+aside .box{position:sticky;top:70px;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px -18px rgba(200,40,100,.35);background:#fff}
+aside .box h3{margin:0 0 4px;font-size:19px}
+aside .big{font-size:30px;font-weight:800;color:var(--pink-d)}
+aside dl{margin:14px 0;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:15px}
+aside dt{color:var(--mut)}
+aside dd{margin:0;font-weight:600}
+aside .btn{width:100%;margin-top:6px}
+@media(max-width:959px){aside{display:none}.top nav{display:none}}
+.mbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:30}
+.mbar a{flex:1}
+@media(min-width:960px){.mbar{display:none}}
+@media(max-width:959px){body{padding-bottom:78px}}
+footer{background:var(--soft);border-top:1px solid var(--line);padding:30px 20px;text-align:center;color:var(--mut);font-size:14px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="demo">Projekt demo podstrony usługi. Nazwa kliniki, osoby, ceny i opinie są przykładowe.</div>
+<header class="top">
+  <a class="logo" href="#"><i>♥</i>Klinika Fizjo</a>
+  <nav><a href="#">Dla dziecka</a><a href="#">Dla mamy</a><a href="#">Zespół</a><a href="#">Cennik</a><a href="#">Poradnik</a><a href="#">Kontakt</a></nav>
+  <a class="tel" href="tel:+48120000000">12 000 00 00</a>
+</header>
+
+<div class="crumbs"><a href="#">Strona główna</a> › <a href="#">Dla dziecka</a> › Rehabilitacja niemowląt</div>
+
+<div class="hero">
+  <span class="tag">Dla dziecka, od 1. tygodnia życia</span>
+  <h1>Rehabilitacja niemowląt</h1>
+  <p class="lead">Sprawdzamy, jak rozwija się Twoje dziecko, i pokazujemy, jak je nosić, przewijać i bawić się z nim, żeby wspierać prawidłowy rozwój.</p>
+  <ul class="facts">
+    <li><b>60 min</b><span>pierwsza wizyta</span></li>
+    <li><b>250 zł</b><span>konsultacja z terapią</span></li>
+    <li><b>0–12 mies.</b><span>wiek dziecka</span></li>
+  </ul>
+  <div class="cta">
+    <a class="btn" href="#oddzwonienie">Umów wizytę</a>
+    <a class="btn ghost" href="tel:+48120000000">Zadzwoń: 12 000 00 00</a>
+  </div>
+  <div class="google"><span class="stars">★★★★★</span> <b>4,9</b> w Google, 312 opinii</div>
+</div>
+
+<nav class="tabs" aria-label="Sekcje"><div>
+  <a href="#wskazania">Wskazania</a><a href="#przebieg">Przebieg</a><a href="#cena">Cena</a><a href="#opinie">Opinie</a><a href="#faq">FAQ</a>
+</div></nav>
+
+<div class="wrap">
+<main>
+  <section id="wskazania">
+    <h2>Z czym przyjść</h2>
+    <ul class="sympt">
+      <li>Dziecko układa się w literę C</li>
+      <li>Ciągle patrzy w jedną stronę</li>
+      <li>Spłaszczona główka</li>
+      <li>Nie lubi leżeć na brzuszku</li>
+      <li>Mocno pręży się i odgina</li>
+      <li>Zaciśnięte piąstki po 3. miesiącu</li>
+      <li>Asymetria bioder lub fałdów</li>
+      <li>Opóźnione obroty lub siadanie</li>
+    </ul>
+  </section>
+
+  <section id="przebieg">
+    <h2>Jak wygląda wizyta</h2>
+    <ol class="steps">
+      <li><div><b>Rozmowa</b><span>Pytamy o ciążę, poród i to, co Cię niepokoi. Weź książeczkę zdrowia dziecka.</span></div></li>
+      <li><div><b>Ocena rozwoju</b><span>Obserwujemy dziecko na plecach, brzuszku i w rękach rodzica.</span></div></li>
+      <li><div><b>Terapia</b><span>Ćwiczenia dobrane do potrzeb dziecka, w spokojnym tempie.</span></div></li>
+      <li><div><b>Nauka pielęgnacji</b><span>Pokazujemy, jak nosić, podnosić i przewijać. Możesz nagrać instrukcje telefonem.</span></div></li>
+      <li><div><b>Plan dalej</b><span>Ustalamy, czy i kiedy potrzebna jest kolejna wizyta.</span></div></li>
+    </ol>
+  </section>
+
+  <section id="cena">
+    <h2>Cena</h2>
+    <div class="price">
+      <div><span>Pierwsza wizyta z terapią, 60 min</span><b>250 zł</b></div>
+      <div><span>Kolejna wizyta, 45 min</span><b>200 zł</b></div>
+      <div><span>Wizyta domowa w Krakowie</span><b>320 zł</b></div>
+    </div>
+  </section>
+
+  <section id="zespol">
+    <h2>Kto prowadzi tę usługę</h2>
+    <div class="team">
+      <a class="ph" href="#"><span class="av" style="background:#e8457c">AN</span><span><b>Anna Nowak</b><small>Fizjoterapeutka, NDT-Bobath Baby</small></span></a>
+      <a class="ph" href="#"><span class="av" style="background:#b8577f">MK</span><span><b>Marta Kowalska</b><small>Fizjoterapeutka dziecięca</small></span></a>
+      <a class="ph" href="#"><span class="av" style="background:#d77a9c">JW</span><span><b>Julia Wiśniewska</b><small>Integracja sensoryczna</small></span></a>
+    </div>
+    <p class="note">Lista tworzy się sama: w panelu zaznaczasz przy fizjoterapeucie, jakie usługi prowadzi.</p>
+  </section>
+
+  <section id="opinie">
+    <h2>Opinie rodziców</h2>
+    <div class="rev">
+      <blockquote>Po trzech wizytach synek przestał odginać główkę. Dostałam też jasne wskazówki na co dzień.<cite>Kasia, mama Stasia</cite></blockquote>
+      <blockquote>Spokojna wizyta, nikt się nie spieszył. Wszystko pokazane krok po kroku.<cite>Ola, mama Hani</cite></blockquote>
+    </div>
+    <p class="note">Opinie w demo są przykładowe. Na stronie będą prawdziwe opinie z Google.</p>
+  </section>
+
+  <section id="faq">
+    <h2>Pytania i odpowiedzi</h2>
+    <details open><summary>Czy potrzebuję skierowania?</summary><p>Nie. Na wizytę prywatną możesz umówić się bez skierowania.</p></details>
+    <details><summary>Od kiedy można przyjść z dzieckiem?</summary><p>Już od pierwszych tygodni życia. Najlepiej, gdy dziecko jest najedzone i wyspane.</p></details>
+    <details><summary>Co zabrać na wizytę?</summary><p>Książeczkę zdrowia, pieluszkę, kocyk i ulubioną zabawkę.</p></details>
+    <details><summary>Czy jest parking?</summary><p>Tak, kilka miejsc przed budynkiem i strefa płatna obok.</p></details>
+  </section>
+
+  <section id="oddzwonienie">
+    <h2>Poproś o oddzwonienie</h2>
+    <form class="call" onsubmit="event.preventDefault();this.querySelector('.ok').style.display='block'">
+      <label>Usługa<select><option>Fizjoterapia uroginekologiczna</option><option selected>Rehabilitacja niemowląt</option><option>Wady postawy</option><option>Integracja sensoryczna</option></select></label>
+      <label>Imię<input required autocomplete="given-name"></label>
+      <label>Telefon<input required type="tel" autocomplete="tel"></label>
+      <button class="btn" type="submit">Poproś o telefon</button>
+      <p class="ok">Dziękujemy! Oddzwonimy w godzinach pracy recepcji. (W demo nic nie jest wysyłane.)</p>
+    </form>
+  </section>
+
+  <section>
+    <h2>Podobne usługi</h2>
+    <div class="sim">
+      <a href="#"><b>Asymetria i kręcz szyi</b><small>Dla dziecka</small></a>
+      <a href="#"><b>Integracja sensoryczna</b><small>Dla dziecka</small></a>
+      <a href="#"><b>Opieka po porodzie</b><small>Dla mamy</small></a>
+    </div>
+  </section>
+</main>
+
+<aside>
+  <div class="box">
+    <h3>Rehabilitacja niemowląt</h3>
+    <div class="big">250 zł</div>
+    <dl>
+      <dt>Czas</dt><dd>60 min</dd>
+      <dt>Godziny</dt><dd>pn–pt 8:00–20:00, sob 9:00–14:00</dd>
+      <dt>Adres</dt><dd>ul. Przykładowa 1, Kraków</dd>
+      <dt>Parking</dt><dd>przed budynkiem</dd>
+    </dl>
+    <a class="btn" href="#oddzwonienie">Umów wizytę</a>
+    <a class="btn ghost" href="tel:+48120000000">12 000 00 00</a>
+  </div>
+</aside>
+</div>
+
+<div class="mbar"><a class="btn ghost" href="tel:+48120000000">Zadzwoń</a><a class="btn" href="#oddzwonienie">Umów</a></div>
+
+<footer>Projekt demo: Kyrylo Vrublevskyi, <a href="https://kyrylovrublevskyi.github.io/">kyrylovrublevskyi.github.io</a></footer>
+
+<script>
+const links=[...document.querySelectorAll('.tabs a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-130px 0px -60% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+</script>
+</body>
+</html>
