@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mróz Sound 2027 · demo strony wydarzenia</title>
+<meta name="description" content="Demo strony festiwalu: licznik, line-up w podziale na dni, bilety, aktualności, FAQ, dwie wersje językowe.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230D3B2E'/%3E%3Cpath d='M16 4v24M5.6 10l20.8 12M5.6 22l20.8-12' stroke='%23FF5B23' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:BS;font-weight:800;font-display:swap;src:url(f/bs-latin-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:BS;font-weight:800;font-display:swap;src:url(f/bs-latin-ext-800.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:BS;font-weight:900;font-display:swap;src:url(f/bs-latin-900.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:BS;font-weight:900;font-display:swap;src:url(f/bs-latin-ext-900.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:KA;font-weight:400;font-display:swap;src:url(f/ka-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:KA;font-weight:400;font-display:swap;src:url(f/ka-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:KA;font-weight:700;font-display:swap;src:url(f/ka-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:KA;font-weight:700;font-display:swap;src:url(f/ka-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02AF}
+:root{--ice:#E9F1EE;--pine:#0D3B2E;--mint:#CFE3DC;--hot:#FF5B23;--ink:#0A2219}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--ice);color:var(--ink);font:400 17px/1.55 KA,system-ui,sans-serif}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.d{font-family:BS,Impact,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.005em;line-height:.86}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+/* bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--pine);color:var(--ice)}
+.bar .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{font-family:BS;font-weight:900;font-size:27px;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo svg{width:22px;height:22px}
+.nav{display:flex;gap:22px;margin-left:auto}.nav a{text-decoration:none;font-weight:700;font-size:15px}.nav a:hover{color:var(--hot)}
+.lang{display:flex;border:2px solid var(--ice);border-radius:99px;overflow:hidden}
+.lang button{background:none;border:0;padding:4px 11px;font-weight:700;font-size:13px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ice);color:var(--pine)}
+.buy{background:var(--hot);color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:99px;font-size:15px;white-space:nowrap}
+.buy:hover{background:#fff;color:var(--pine)}
+/* hero */
+.hero{background:var(--pine);color:var(--ice);padding:clamp(36px,6vw,80px) 0 clamp(40px,6vw,72px);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(84px,15.5vw,212px);color:var(--ice)}
+.hero h1 span{display:block}.hero h1 .y{color:var(--hot)}
+.when{font-family:BS;font-weight:800;font-size:clamp(30px,3.4vw,46px);line-height:1;text-transform:uppercase}
+.where{margin-top:8px;font-size:18px;opacity:.85}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:30px 0 26px}
+.cd div{background:rgba(233,241,238,.08);border:1px solid rgba(233,241,238,.25);border-radius:12px;padding:12px 8px 10px;text-align:center}
+.cd b{display:block;font-family:BS;font-weight:900;font-size:clamp(40px,5vw,62px);line-height:1;font-variant-numeric:tabular-nums}
+.cd small{font-size:13px;opacity:.8}
+.nl label{display:block;font-weight:700;margin-bottom:8px}
+.nl .row{display:flex;gap:8px}.nl input{flex:1;min-width:0;padding:13px 16px;border-radius:99px;border:2px solid var(--ice);background:transparent}
+.nl input::placeholder{color:rgba(233,241,238,.6)}
+.nl button{background:var(--ice);color:var(--pine);border:0;border-radius:99px;padding:0 20px;font-weight:700;cursor:pointer}
+.nl button:hover{background:var(--hot);color:#fff}
+.nl .ok{margin-top:10px;color:var(--mint);font-weight:700;min-height:1.5em}
+.demo{background:var(--hot);color:#fff;font-weight:700;font-size:15px;padding:10px 0}
+/* sections */
+section{padding:clamp(56px,8vw,104px) 0}
+h2{font-size:clamp(52px,8vw,108px);margin-bottom:30px}
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--pine);background:none;border-radius:99px;padding:9px 20px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pine);color:var(--ice)}
+.lu li{display:grid;grid-template-columns:84px 1fr auto;gap:18px;align-items:baseline;padding:16px 0;border-top:2px solid var(--pine)}
+.lu li:last-child{border-bottom:2px solid var(--pine)}
+.lu time{font-weight:700;font-variant-numeric:tabular-nums}
+.lu strong{font-family:BS;font-weight:900;font-size:clamp(34px,4.6vw,60px);line-height:.95;text-transform:uppercase}
+.lu li.top strong{color:var(--hot)}
+.lu .st{font-size:14px;font-weight:700;background:var(--mint);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.lu .g{display:block;font-size:15px;margin-top:2px;opacity:.75}
+.tk{background:var(--mint)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--ice);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.card.main{background:var(--pine);color:var(--ice)}
+.card h3{font-family:BS;font-weight:900;font-size:40px;line-height:.95;text-transform:uppercase}
+.price{font-family:BS;font-weight:900;font-size:64px;line-height:1}.price small{font-family:KA;font-size:17px;font-weight:700;margin-left:4px}
+.card ul{display:grid;gap:6px;font-size:16px}.card li:before{content:"✓ ";font-weight:700;color:var(--hot)}
+.card .buy{align-self:flex-start;margin-top:auto}
+.pool{font-size:14px;font-weight:700}
+.ext{margin-top:18px;font-size:15px}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.news button{text-align:left;background:#fff;border:0;border-radius:18px;padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.news .ph{height:150px;background:var(--c);display:flex;align-items:flex-end;padding:14px}
+.news .ph span{font-family:BS;font-weight:900;font-size:54px;line-height:.8;color:rgba(255,255,255,.9);text-transform:uppercase}
+.news .tx{padding:18px 20px 22px}.news time{font-size:14px;font-weight:700;opacity:.7}.news h3{font-size:21px;line-height:1.25;margin-top:4px}
+.news button:hover h3{text-decoration:underline;text-decoration-thickness:2px}
+.faq details{border-top:2px solid var(--pine);padding:18px 0}.faq details:last-child{border-bottom:2px solid var(--pine)}
+.faq summary{font-weight:700;font-size:20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";font-family:BS;font-size:32px;line-height:.7;color:var(--hot)}
+.faq details[open] summary:after{content:"–"}.faq p{margin-top:10px;max-width:46em}
+footer{background:var(--pine);color:var(--ice);padding:40px 0 90px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+footer button{background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+dialog{border:0;border-radius:20px;max-width:620px;width:calc(100% - 32px);padding:30px;background:var(--ice);color:var(--ink)}
+dialog::backdrop{background:rgba(10,34,25,.6)}
+dialog h3{font-family:BS;font-weight:900;font-size:44px;line-height:.95;text-transform:uppercase;margin:6px 0 14px}
+dialog p+p{margin-top:10px}.x{float:right;border:2px solid var(--pine);background:none;border-radius:99px;padding:4px 12px;font-weight:700;cursor:pointer}
+.ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;max-width:620px;margin:0 auto;background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 10px 40px rgba(10,34,25,.25);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ck p{flex:1 1 260px;font-size:15px}.ck .bt{display:flex;gap:8px}
+.ck button{border:2px solid var(--pine);border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer;background:none}
+.ck .yes{background:var(--pine);color:var(--ice)}
+.ck[hidden]{display:none}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.nav{display:none}.cards,.news{grid-template-columns:1fr}.lu li{grid-template-columns:64px 1fr}.lu .st{grid-column:2;justify-self:start}}
+@media(max-width:480px){.bar .buy{display:none}.lang{margin-left:auto}.cd{gap:5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="bar"><div class="wrap">
+<a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13" stroke="#FF5B23" stroke-width="3.6" stroke-linecap="round"/></svg>MRÓZ SOUND</a>
+<nav class="nav" aria-label="Menu"><a href="#lineup" data-t="nLineup">Line-up</a><a href="#bilety" data-t="nTickets">Bilety</a><a href="#news" data-t="nNews">Aktualności</a><a href="#faq" data-t="nFaq">FAQ</a></nav>
+<div class="lang" role="group" aria-label="Język / Language"><button type="button" data-l="pl" aria-pressed="true">PL</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+<a class="buy" href="#bilety" data-t="buy">Kup bilet</a>
+</div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+<h1 class="d"><span>Mróz</span><span>Sound</span><span class="y">2027</span></h1>
+<div>
+<p class="when" data-t="when">29—30 stycznia 2027</p>
+<p class="where" data-t="where">Hala Walcownia · dwie sceny · 14 artystów</p>
+<div class="cd" aria-live="off" aria-label="Odliczanie"><div><b id="cdD">00</b><small data-t="days">dni</small></div><div><b id="cdH">00</b><small data-t="hours">godz.</small></div><div><b id="cdM">00</b><small data-t="mins">min</small></div><div><b id="cdS">00</b><small data-t="secs">sek</small></div></div>
+<form class="nl" id="nl" novalidate><label for="em" data-t="nlLabel">Daj znać, gdy ruszy druga pula biletów</label><div class="row"><input id="em" type="email" autocomplete="email" data-tp="nlPh" placeholder="twój e-mail" required><button data-t="nlBtn">Zapisz mnie</button></div><p class="ok" id="nlOk" role="status"></p></form>
+</div></div></div>
+<p class="demo"><span class="wrap" style="display:block" data-t="demo">Demo strony wydarzenia. Festiwal jest zmyślony. W prawdziwej wersji artystów, newsy i pytania FAQ dodajecie sami w prostym panelu CMS.</span></p>
+
+<section id="lineup"><div class="wrap">
+<h2 class="d">Line-up</h2>
+<div class="tabs" role="tablist" aria-label="Dzień"><button role="tab" id="t1" aria-controls="lu" aria-selected="true" data-day="1" data-t="fri">Piątek 29.01</button><button role="tab" id="t2" aria-controls="lu" aria-selected="false" data-day="2" data-t="sat">Sobota 30.01</button></div>
+<ol class="lu" id="lu" role="tabpanel"></ol>
+</div></section>
+
+<section id="bilety" class="tk"><div class="wrap">
+<h2 class="d" data-t="nTickets">Bilety</h2>
+<div class="cards" id="cards"></div>
+<p class="ext" data-t="ext">Przyciski „Kup bilet” prowadzą do zewnętrznego systemu sprzedaży. Płatności nie ma na tej stronie.</p>
+</div></section>
+
+<section id="news"><div class="wrap">
+<h2 class="d" data-t="nNews">Aktualności</h2>
+<div class="news" id="newsList"></div>
+</div></section>
+
+<section id="faq"><div class="wrap faq">
+<h2 class="d">FAQ</h2>
+<div id="faqList"></div>
+</div></section>
+</main>
+<footer><div class="wrap"><strong class="logo" style="font-size:22px">MRÓZ SOUND 2027</strong><button type="button" id="pp" data-t="privacy">Polityka prywatności</button><button type="button" id="ckOpen" data-t="ckSet">Ustawienia cookies</button><span data-t="foot">Projekt demo · Kyrylo Vrublevskyi</span></div></footer>
+
+<dialog id="dlg"><button class="x" type="button" data-close data-t="close">Zamknij</button><div id="dlgBody"></div></dialog>
+<div class="ck" id="ck" hidden role="region" aria-label="Cookies"><p data-t="ckText">Używamy plików cookies do statystyk i zapamiętania języka. Analityczne włączymy tylko, jeśli się zgodzisz.</p><div class="bt"><button type="button" id="ckNo" data-t="ckNo">Tylko niezbędne</button><button type="button" class="yes" id="ckYes" data-t="ckYes">Akceptuję</button></div></div>
+
+<script>
+const T={pl:{nLineup:"Line-up",nTickets:"Bilety",nNews:"Aktualności",nFaq:"FAQ",buy:"Kup bilet",when:"29—30 stycznia 2027",where:"Hala Walcownia · dwie sceny · 14 artystów",days:"dni",hours:"godz.",mins:"min",secs:"sek",nlLabel:"Daj znać, gdy ruszy druga pula biletów",nlPh:"twój e-mail",nlBtn:"Zapisz mnie",nlOk:"Dzięki! Napiszemy, gdy ruszy sprzedaż.",nlErr:"Wpisz poprawny adres e-mail.",demo:"Demo strony wydarzenia. Festiwal jest zmyślony. W prawdziwej wersji artystów, newsy i pytania FAQ dodajecie sami w prostym panelu CMS.",fri:"Piątek 29.01",sat:"Sobota 30.01",ext:"Przyciski „Kup bilet” prowadzą do zewnętrznego systemu sprzedaży. Płatności nie ma na tej stronie.",privacy:"Polityka prywatności",ckSet:"Ustawienia cookies",foot:"Projekt demo · Kyrylo Vrublevskyi",close:"Zamknij",ckText:"Używamy plików cookies do statystyk i zapamiętania języka. Analityczne włączymy tylko, jeśli się zgodzisz.",ckNo:"Tylko niezbędne",ckYes:"Akceptuję",main:"Scena Główna",club:"Scena Klub",pool:"Pula 1 · zostało 38%",read:"Czytaj",go:"Przejście do sprzedaży (demo)",goTxt:"W prawdziwej stronie ten przycisk otwiera zewnętrzny system biletowy z wybranym biletem.",ppTitle:"Polityka prywatności",ppTxt:["Administratorem danych jest organizator festiwalu. Adres e-mail z formularza używamy tylko do wysłania informacji o biletach.","Możesz w każdej chwili wypisać się z listy, klikając link w wiadomości. Szczegóły uzupełnia organizator."]},
+en:{nLineup:"Line-up",nTickets:"Tickets",nNews:"News",nFaq:"FAQ",buy:"Get tickets",when:"29—30 January 2027",where:"Walcownia Hall · two stages · 14 artists",days:"days",hours:"hrs",mins:"min",secs:"sec",nlLabel:"Tell me when the second ticket pool opens",nlPh:"your e-mail",nlBtn:"Sign me up",nlOk:"Thanks! We'll write when sales open.",nlErr:"Enter a valid e-mail address.",demo:"Event website demo. The festival is made up. In the real version you add artists, news and FAQ yourselves in a simple CMS panel.",fri:"Friday 29.01",sat:"Saturday 30.01",ext:"“Get tickets” buttons lead to an external ticketing system. There are no payments on this site.",privacy:"Privacy policy",ckSet:"Cookie settings",foot:"Demo project · Kyrylo Vrublevskyi",close:"Close",ckText:"We use cookies for statistics and to remember your language. Analytics only run if you agree.",ckNo:"Essential only",ckYes:"Accept",main:"Main Stage",club:"Club Stage",pool:"Pool 1 · 38% left",read:"Read",go:"Going to ticket sales (demo)",goTxt:"On the real site this button opens the external ticketing system with the chosen ticket.",ppTitle:"Privacy policy",ppTxt:["The festival organiser is the data controller. The e-mail from the form is only used to send ticket updates.","You can unsubscribe at any time with the link in the message. The organiser completes the details."]}};
+const LU={1:[["18:00","Szron Kolektyw","club","live, elektronika"],["19:15","Leśna Mgła","main","indie, dream pop"],["20:30","Kasia Wiatr","club","soul, r&b"],["21:45","Nordkapp","main","synthwave",1],["23:30","DJ Rozbłysk","club","house, do rana"]],
+2:[["17:00","Dziadek Mróz Band","main","folk-rock"],["18:15","Oko Cyklonu","club","post-punk"],["19:30","Wiosna Zimą","main","pop"],["20:45","Mira Polar","club","elektronika, live"],["22:00","Biała Noc Orkiestra","main","orkiestra + bity",1],["00:00","Zamieć b2b Szadź","club","techno"]]};
+const TK={pl:[["Karnet 2 dni","249","Oba dni festiwalu|Wejście na obie sceny|Szatnia w cenie",1],["Piątek","149","Wejście 29.01 od 17:30|Obie sceny"],["Sobota","149","Wejście 30.01 od 16:30|Obie sceny"]],en:[["2-day pass","249","Both festival days|Access to both stages|Cloakroom included",1],["Friday","149","Entry 29.01 from 17:30|Both stages"],["Saturday","149","Entry 30.01 from 16:30|Both stages"]]};
+const NW={pl:[["12.12.2026","Nordkapp zamyka piątek","#0D3B2E","Nord","Nordkapp zagra pierwszy koncert w Polsce od trzech lat. Set potrwa 75 minut, a scenografię przygotowuje ta sama ekipa, co na ich trasie po Skandynawii."],["02.12.2026","Ruszyła pierwsza pula biletów","#FF5B23","Bilety","Pierwsza pula biletów w niższej cenie jest już w sprzedaży. Druga pula ruszy po wyczerpaniu pierwszej, zapisz się na listę, a damy znać."],["20.11.2026","Jak dojechać do Hali Walcownia","#4C7A6B","Dojazd","Pod halę dojedziesz autobusami nocnymi i tramwajem. W sobotę uruchamiamy dodatkowy autobus po ostatnim koncercie."]],en:[["12.12.2026","Nordkapp closes Friday","#0D3B2E","Nord","Nordkapp play their first show in Poland in three years. The set lasts 75 minutes, with the same stage design as on their Scandinavian tour."],["02.12.2026","First ticket pool is on sale","#FF5B23","Tickets","The first, cheaper ticket pool is on sale now. The second pool opens when the first sells out. Join the list and we'll let you know."],["20.11.2026","Getting to Walcownia Hall","#4C7A6B","Travel","Night buses and a tram stop right by the hall. On Saturday an extra bus runs after the last show."]]};
+const FQ={pl:[["Od ilu lat można wejść?","Wstęp od 16 lat. Osoby w wieku 16–17 lat wchodzą z pisemną zgodą rodzica."],["Czy jest szatnia?","Tak, przy wejściu. Przy karnecie 2 dni szatnia jest w cenie, przy biletach jednodniowych kosztuje 10 zł."],["Czy mogę zwrócić bilet?","Bilet możesz bezpłatnie przepisać na inną osobę do 27.01.2027 w systemie sprzedaży."],["Czy hala jest dostępna dla osób z niepełnosprawnościami?","Tak, jest podjazd, winda na antresolę i wydzielona strefa przy scenie głównej."]],en:[["What is the minimum age?","Entry from 16. Guests aged 16–17 need written consent from a parent."],["Is there a cloakroom?","Yes, at the entrance. It's included with the 2-day pass and costs 10 PLN with single-day tickets."],["Can I get a refund?","You can transfer your ticket to another person for free until 27.01.2027 in the ticketing system."],["Is the hall accessible?","Yes: ramp, lift to the mezzanine and a dedicated area by the main stage."]]};
+let L='pl',day=1;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderLU(){$('#lu').innerHTML=LU[day].map(([t,n,s,g,top])=>`<li class="${top?'top':''}"><time>${t}</time><div><strong>${esc(n)}</strong><span class="g">${esc(g)}</span></div><span class="st">${T[L][s]}</span></li>`).join('');$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.day==day));$('#lu').setAttribute('aria-labelledby','t'+day)}
+function renderTK(){$('#cards').innerHTML=TK[L].map(([n,p,f,m])=>`<div class="card${m?' main':''}"><h3>${n}</h3><p class="price">${p}<small>zł</small></p>${m?`<p class="pool">${T[L].pool}</p>`:''}<ul>${f.split('|').map(x=>`<li>${x}</li>`).join('')}</ul><a class="buy" href="#" data-go>${T[L].buy}</a></div>`).join('')}
+function renderNW(){$('#newsList').innerHTML=NW[L].map(([d,h,c,w],i)=>`<button type="button" data-n="${i}"><span class="ph" style="--c:${c}"><span>${w}</span></span><span class="tx"><time>${d}</time><h3>${h}</h3></span></button>`).join('')}
+function renderFQ(){$('#faqList').innerHTML=FQ[L].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+function setLang(l){L=l;document.documentElement.lang=l;$$('[data-t]').forEach(e=>{const k=e.dataset.t;if(T[l][k]!==undefined)e.textContent=T[l][k]});$$('[data-tp]').forEach(e=>e.placeholder=T[l][e.dataset.tp]);$$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));renderLU();renderTK();renderNW();renderFQ();store.set('ms-lang',l)}
+function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.l)setLang(t.dataset.l);
+ else if(t.dataset.day){day=+t.dataset.day;renderLU()}
+ else if(t.dataset.n!==undefined){const [d,h,,,txt]=NW[L][t.dataset.n];openDlg(`<time>${d}</time><h3>${h}</h3><p>${txt}</p>`)}
+ else if(t.hasAttribute('data-go')){e.preventDefault();openDlg(`<h3>${T[L].go}</h3><p>${T[L].goTxt}</p>`)}
+ else if(t.hasAttribute('data-close'))$('#dlg').close();
+ else if(t.id==='pp')openDlg(`<h3>${T[L].ppTitle}</h3>${T[L].ppTxt.map(p=>`<p>${p}</p>`).join('')}`);
+ else if(t.id==='ckOpen')$('#ck').hidden=false;
+ else if(t.id==='ckYes'||t.id==='ckNo'){store.set('ms-ck',t.id==='ckYes'?'all':'needed');$('#ck').hidden=true}});
+$$('.tabs [role=tab]').forEach((b,i,a)=>b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=a[(i+(e.key==='ArrowRight'?1:a.length-1))%a.length];n.focus();n.click()}}));
+$('#nl').addEventListener('submit',e=>{e.preventDefault();const v=$('#em').value.trim();$('#nlOk').textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?T[L].nlOk:T[L].nlErr;if(/@/.test(v))$('#em').value=''});
+const target=new Date('2027-01-29T18:00:00+01:00').getTime();
+function tick(){let s=Math.max(0,Math.floor((target-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const p=n=>String(n).padStart(2,'0');$('#cdD').textContent=p(d);$('#cdH').textContent=p(Math.floor(s/3600));$('#cdM').textContent=p(Math.floor(s%3600/60));$('#cdS').textContent=p(s%60)}
+tick();setInterval(tick,1000);
+const q=new URLSearchParams(location.search).get('lang');setLang(q==='en'||q==='pl'?q:(store.get('ms-lang')||'pl'));
+if(!store.get('ms-ck'))$('#ck').hidden=false;
+</script>
+</body></html>

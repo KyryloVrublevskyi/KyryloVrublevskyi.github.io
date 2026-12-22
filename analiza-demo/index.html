@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gdzie otworzyć hotel dla psów? · demo analizy lokalizacji</title>
+<meta name="description" content="Demo raportu: ranking lokalizacji z wagami do zmiany, wykres popytu i konkurencji, metoda i źródła.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213D'/%3E%3Crect x='7' y='17' width='4' height='8' fill='%23F2A541'/%3E%3Crect x='14' y='11' width='4' height='14' fill='%23F2A541'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:PX;font-weight:400;font-display:swap;src:url(f/px-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:PX;font-weight:400;font-display:swap;src:url(f/px-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:PX;font-weight:600;font-display:swap;src:url(f/px-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:PX;font-weight:600;font-display:swap;src:url(f/px-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:PX;font-weight:700;font-display:swap;src:url(f/px-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:PX;font-weight:700;font-display:swap;src:url(f/px-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02AF}
+:root{--bg:#F3F5F7;--ink:#14213D;--sl:#5B6B82;--ln:#D5DCE4;--am:#F2A541;--am2:#FCE7C6;--wh:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 PX,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}a{color:inherit}button{font:inherit}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,3.5vw,40px)}
+header{background:var(--ink);color:var(--wh);padding:44px 0 38px}
+.kick{font-weight:600;color:var(--am)}
+h1{font-size:clamp(34px,4.6vw,58px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin-top:8px;max-width:16em}
+.lead{margin-top:16px;font-size:19px;max-width:44em;color:#D6DEE8}
+.demo{background:var(--am2);border-bottom:1px solid #EFCB8F;padding:12px 0;font-size:15px}
+.demo b{font-weight:700}
+main{padding:34px 0 70px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.panel{background:var(--wh);border:1px solid var(--ln);border-radius:14px;padding:22px}
+.panel h2{font-size:18px;font-weight:700}
+.panel p.h{color:var(--sl);font-size:14px;margin-top:4px}
+.w{margin-top:20px}.w label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.w output{color:var(--sl);font-weight:600}
+.w small{display:block;color:var(--sl);font-size:13px;line-height:1.4;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--ink);margin-top:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.btns button{border:1px solid var(--ink);background:var(--wh);border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.btns button.p{background:var(--ink);color:var(--wh)}
+.btns button:hover{background:var(--am);border-color:var(--am);color:var(--ink)}
+.side{position:sticky;top:16px}.grid>*{min-width:0}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pick{background:var(--wh);border:1px solid var(--ln);border-radius:14px;padding:18px 18px 16px;border-top:5px solid var(--am)}
+.pick .r{font-weight:700;color:var(--sl);font-size:14px}.pick h3{font-size:24px;line-height:1.15;margin-top:2px}
+.pick .sc{font-size:15px;margin-top:4px}.pick .sc b{font-size:20px}
+.pick p.why{margin-top:10px;font-size:14px;color:#33415C;line-height:1.5}
+.card{background:var(--wh);border:1px solid var(--ln);border-radius:14px;padding:20px 22px;margin-top:16px}
+.card h2{font-size:20px;font-weight:700}.card .h{color:var(--sl);font-size:14px;margin-top:2px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--sl);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th.n,td.n{text-align:right}
+td{padding:9px 8px;border-bottom:1px solid #EEF1F4;white-space:nowrap}
+tr.tp td:first-child{box-shadow:inset 4px 0 0 var(--am)}
+td.c{font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;min-width:150px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--ink)}
+tr.tp .bar i{background:var(--am)}
+.bar b{font-weight:700;min-width:2.2em;text-align:right}
+.tw{overflow-x:auto}
+svg text{font-family:PX,sans-serif}
+.meth{display:grid;grid-template-columns:1fr 1fr;gap:16px 34px;margin-top:12px}
+.meth h3{font-size:16px;font-weight:700}.meth p{font-size:15px;color:#33415C;margin-top:4px}
+.src li{padding:8px 0;border-top:1px solid #EEF1F4;font-size:15px}.src li b{font-weight:600}
+footer{color:var(--sl);font-size:14px;padding:24px 0 40px;border-top:1px solid var(--ln)}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.side{position:static}.top3{grid-template-columns:1fr}.meth{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap">
+<p class="kick">Analiza lokalizacji · województwo mazowieckie</p>
+<h1>Gdzie otworzyć hotel dla psów, żeby był popyt i mało konkurencji?</h1>
+<p class="lead">Ranking 12 miejscowości wokół Warszawy według popytu, konkurencji, kosztu najmu domu i dojazdu. Zmień wagi po lewej, a ranking przeliczy się od razu.</p>
+</div></header>
+<p class="demo"><span class="wrap" style="display:block"><b>Demo raportu.</b> Nazwy miejscowości są prawdziwe, ale liczby są przykładowe i nie nadają się do decyzji. W prawdziwym raporcie każda liczba ma podane źródło i datę.</span></p>
+<main class="wrap"><div class="grid">
+<aside class="side"><div class="panel">
+<h2>Co jest dla Ciebie ważne?</h2><p class="h">Waga 0 wyłącza kryterium.</p>
+<div class="w"><label for="w1">Popyt <output id="o1">40%</output></label><input id="w1" type="range" min="0" max="10" value="4"><small>Mieszkańcy i dochód gospodarstw domowych.</small></div>
+<div class="w"><label for="w2">Mało konkurencji <output id="o2">30%</output></label><input id="w2" type="range" min="0" max="10" value="3"><small>Działające hotele dla psów na 10 tys. mieszkańców.</small></div>
+<div class="w"><label for="w3">Niski czynsz <output id="o3">20%</output></label><input id="w3" type="range" min="0" max="10" value="2"><small>Najem domu z działką od 800 m².</small></div>
+<div class="w"><label for="w4">Krótki dojazd <output id="o4">10%</output></label><input id="w4" type="range" min="0" max="10" value="1"><small>Czas jazdy z centrum Warszawy w godzinach szczytu.</small></div>
+<div class="btns"><button type="button" class="p" id="rs">Przywróć domyślne</button><button type="button" id="csv">Pobierz dane (CSV)</button></div>
+</div></aside>
+<div>
+<div class="top3" id="top3"></div>
+<div class="card"><h2>Ranking</h2><p class="h">Wynik 0–100. Każde kryterium jest przeskalowane: najlepsza miejscowość dostaje 100, najsłabsza 0.</p>
+<div class="tw"><table><thead><tr><th>#</th><th>Miejscowość</th><th class="n">Mieszk.</th><th class="n">Hotele</th><th class="n">Na 10 tys.</th><th class="n">Czynsz</th><th class="n">Dojazd</th><th>Wynik</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card"><h2>Popyt a konkurencja</h2><p class="h">Najlepsze miejsca są w prawym dolnym rogu: dużo potencjalnych klientów, mało hoteli. Kolorem zaznaczone pierwsze trzy z rankingu.</p>
+<svg id="sc" viewBox="0 0 760 380" role="img" aria-label="Wykres: popyt na osi poziomej, konkurencja na osi pionowej" style="width:100%;height:auto;margin-top:8px"></svg></div>
+<div class="card"><h2>Metoda i źródła</h2>
+<div class="meth">
+<div><h3>Popyt</h3><p>Liczba mieszkańców i gospodarstw domowych z Banku Danych Lokalnych GUS, przemnożona przez wskaźnik dochodu. Bierzemy też okolice w promieniu 15 km.</p></div>
+<div><h3>Konkurencja</h3><p>Hotele i przechowalnie dla psów z map i katalogów, każdy sprawdzony ręcznie: czy ma stronę, świeże opinie i aktualne ceny. Zamknięte i podwójne wpisy odpadają.</p></div>
+<div><h3>Koszty</h3><p>Mediana ofert najmu domów z działką z Otodom i OLX z ostatnich 60 dni, bez ofert odstających.</p></div>
+<div><h3>Wynik</h3><p>Każde kryterium skalujemy do 0–100 i sumujemy z Twoimi wagami. Dzięki temu widać, co przesądza o pozycji danej miejscowości.</p></div>
+</div>
+<ul class="src" style="margin-top:16px"><li><b>GUS, Bank Danych Lokalnych:</b> ludność, gospodarstwa domowe</li><li><b>Otodom, OLX:</b> ceny najmu domów</li><li><b>Google Maps, Facebook, strony firm:</b> działające hotele dla psów, ceny, opinie</li><li><b>Google Maps (trasy):</b> czas dojazdu w godzinach szczytu</li></ul>
+</div>
+</div></div></main>
+<footer><div class="wrap">Projekt demo · Kyrylo Vrublevskyi · dane przykładowe</div></footer>
+<script>
+// [miejscowość, mieszkańcy (tys., w promieniu 15 km uwzględnione wskaźnikiem), wskaźnik dochodu, hotele, czynsz zł/mies., dojazd min] (dane przykładowe)
+const D=[["Piaseczno",52,1.14,4,6200,40],["Józefów",21,1.22,1,6900,35],["Konstancin-Jeziorna",17,1.35,2,8200,45],["Łomianki",26,1.28,2,7400,30],["Ząbki",40,1.06,3,5800,25],["Grodzisk Mazowiecki",33,1.05,2,5200,50],["Pruszków",62,1.00,5,5600,35],["Otwock",44,0.96,2,4800,45],["Legionowo",54,0.98,3,5000,40],["Mińsk Mazowiecki",40,0.92,1,4300,60],["Wołomin",37,0.94,2,4500,45],["Błonie",21,0.97,0,4100,45]];
+const $=s=>document.querySelector(s),W=['w1','w2','w3','w4'];
+const nm=(a,inv)=>{const mn=Math.min(...a),mx=Math.max(...a);return a.map(v=>mx===mn?100:(inv?(mx-v):(v-mn))/(mx-mn)*100)};
+const rows=D.map(([n,p,inc,h,r,t])=>({n,p,inc,h,r,t,dem:p*inc,den:h/p*10}));
+const sD=nm(rows.map(x=>x.dem)),sC=nm(rows.map(x=>x.den),1),sR=nm(rows.map(x=>x.r),1),sT=nm(rows.map(x=>x.t),1);
+rows.forEach((x,i)=>{x.s=[sD[i],sC[i],sR[i],sT[i]]});
+const zl=v=>v.toLocaleString('pl-PL')+' zł';
+function why(x){const lab=['duży popyt','mało konkurencji','niski czynsz','szybki dojazd'];const k=x.s.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);const good=k.filter(([v])=>v>=60).slice(0,2).map(([,i])=>lab[i]);const bad=k[k.length-1];const weak=['popyt jest niższy','konkurencja jest większa','czynsz jest wyższy','dojazd jest dłuższy'][bad[1]];return (good.length?good.join(' i ').replace(/^./,c=>c.toUpperCase()):'Wyrównane wyniki')+`. Minus: ${weak} niż u liderów.`}
+function render(){const w=W.map(id=>+$('#'+id).value),sum=w.reduce((a,b)=>a+b,0)||1;W.forEach((id,i)=>$('#o'+(i+1)).textContent=Math.round(w[i]/sum*100)+'%');
+ rows.forEach(x=>x.score=x.s.reduce((a,v,i)=>a+v*w[i],0)/sum);
+ const r=[...rows].sort((a,b)=>b.score-a.score);
+ $('#top3').innerHTML=r.slice(0,3).map((x,i)=>`<div class="pick"><p class="r">Miejsce ${i+1}</p><h3>${x.n}</h3><p class="sc">Wynik <b>${Math.round(x.score)}</b>/100</p><p class="why">${why(x)}</p></div>`).join('');
+ $('#tb').innerHTML=r.map((x,i)=>`<tr class="${i<3?'tp':''}"><td>${i+1}</td><td class="c">${x.n}</td><td class="n">${x.p} tys.</td><td class="n">${x.h}</td><td class="n">${x.den.toFixed(1).replace('.',',')}</td><td class="n">${zl(x.r)}</td><td class="n">${x.t} min</td><td><span class="bar"><i style="width:${Math.max(3,x.score*1.1)}px"></i><b>${Math.round(x.score)}</b></span></td></tr>`).join('');
+ chart(new Set(r.slice(0,3).map(x=>x.n)))}
+function chart(top){const X0=64,X1=740,Y0=330,Y1=24,dm=rows.map(x=>x.dem),dn=rows.map(x=>x.den);const xmn=Math.min(...dm)*.9,xmx=Math.max(...dm)*1.05,st=.25,ymx=Math.ceil(Math.max(...dn)*1.12/st)*st;
+ const sx=v=>X0+(v-xmn)/(xmx-xmn)*(X1-X0),sy=v=>Y0-(v/ymx)*(Y0-Y1);let g='',pts='',lab='';
+ for(let v=0;v<=ymx+1e-9;v+=st){const y=sy(v);g+=`<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" stroke="#E3E8EE"/><text x="${X0-10}" y="${y+4}" text-anchor="end" font-size="12" fill="#5B6B82">${v.toFixed(2).replace('.',',')}</text>`}
+ g+=`<text x="${(X0+X1)/2}" y="368" text-anchor="middle" font-size="13" fill="#5B6B82">Popyt (mieszkańcy × dochód) →</text><text transform="translate(16 ${(Y0+Y1)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="#5B6B82">Hotele na 10 tys. mieszk. →</text>`;
+ const P=rows.map(x=>({x,cx:sx(x.dem),cy:sy(x.den),t:top.has(x.n)})),boxes=P.map(p=>({x0:p.cx-9,x1:p.cx+9,y0:p.cy-9,y1:p.cy+9}));
+ const hit=b=>b.x0<X0||b.x1>X1+16||boxes.some(o=>b.x0<o.x1&&b.x1>o.x0&&b.y0<o.y1&&b.y1>o.y0);
+ [...P].sort((a,b)=>b.t-a.t).forEach(p=>{const w=p.x.n.length*(p.t?7.6:7)+4;let pick=null;
+  for(const [dx,dy,an] of [[11,4,'start'],[-11,4,'end'],[0,-14,'middle'],[0,22,'middle'],[11,-12,'start'],[-11,-12,'end'],[11,20,'start'],[-11,20,'end']]){const x0=an==='start'?p.cx+dx:an==='end'?p.cx+dx-w:p.cx-w/2,b={x0,x1:x0+w,y0:p.cy+dy-12,y1:p.cy+dy+3};if(!hit(b)){pick=[dx,dy,an,b];break}}
+  if(!pick){const x0=p.cx+11;pick=[11,4,'start',{x0,x1:x0+w,y0:p.cy-8,y1:p.cy+7}]}
+  boxes.push(pick[3]);lab+=`<text x="${p.cx+pick[0]}" y="${p.cy+pick[1]}" text-anchor="${pick[2]}" font-size="13" font-weight="${p.t?700:400}" fill="#14213D">${p.x.n}</text>`});
+ P.forEach(p=>{pts+=`<circle cx="${p.cx}" cy="${p.cy}" r="${p.t?8:6}" fill="${p.t?'#F2A541':'#14213D'}" stroke="#fff" stroke-width="2"/>`});
+ $('#sc').innerHTML=g+pts+lab}
+W.forEach(id=>$('#'+id).addEventListener('input',render));
+$('#rs').onclick=()=>{[4,3,2,1].forEach((v,i)=>$('#'+W[i]).value=v);render()};
+$('#csv').onclick=()=>{const h='Miejscowość;Mieszkańcy (tys.);Wskaźnik dochodu;Hotele;Hotele na 10 tys.;Czynsz (zł/mies.);Dojazd (min);Wynik\n';const b=[...rows].sort((a,c)=>c.score-a.score).map(x=>[x.n,x.p,String(x.inc).replace('.',','),x.h,x.den.toFixed(2).replace('.',','),x.r,x.t,Math.round(x.score)].join(';')).join('\n');const u=URL.createObjectURL(new Blob(['\ufeff'+h+b+'\n\nDane przykładowe (demo)'],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='ranking-lokalizacji-demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+render();
+</script>
+</body></html>
